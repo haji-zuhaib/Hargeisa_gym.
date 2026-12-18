@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hargeisa Gym — Fitness Coach</title>
+  <meta name="description" content="Offline-first workout planner with exercise illustrations, rest timer and progress tracking.">
+  <meta name="theme-color" content="#07110f">
+  <meta name="color-scheme" content="dark">
+
+  <!-- iOS / PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Hargeisa Gym">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <link rel="preload" as="image" href="assets/banners/hero.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="app">
+    <header class="app-header">
+      <div class="app-header__top">
+        <div class="brand">
+          <img class="brand__logo" src="icons/icon-192.png" width="48" height="48" alt="Hargeisa Gym logo">
+          <div class="brand__text">
+            <strong>HARGEISA GYM</strong>
+            <span>TRAIN · TRACK · TRANSFORM</span>
+          </div>
+        </div>
+        <div class="status-pill" id="statusPill" role="status">
+          <span class="status-pill__dot" aria-hidden="true"></span>
+          <span id="statusText">Online</span>
+        </div>
+      </div>
+      <h1 class="app-header__title" id="greeting">Welcome to your training.</h1>
+      <p class="app-header__date" id="dateLine"></p>
+    </header>
+
+    <main class="main" id="main" tabindex="-1">
+
+      <!-- HOME -->
+      <section class="page is-active" id="page-home" data-page="home" aria-labelledby="home-title">
+        <h2 class="sr-only" id="home-title">Home</h2>
+        <div id="homeHero"></div>
+        <div id="homeRest"></div>
+        <div class="stats" id="homeStats"></div>
+        <div class="section-head"><h3>Weekly schedule</h3><span>5 training days</span></div>
+        <div class="week" id="weekHome" role="group" aria-label="Choose a training day"></div>
+        <div id="homeSession"></div>
+        <p class="note">Warm up for 5–10 minutes. Use controlled technique, leave 1–3 reps in reserve, and stop if you feel sharp pain.</p>
+      </section>
+
+      <!-- WORKOUT -->
+      <section class="page" id="page-plan" data-page="plan" aria-labelledby="plan-title">
+        <h2 class="panel-title" id="plan-title">Workout program</h2>
+        <p class="subhead">Intermediate · muscle hypertrophy · tap any exercise for its illustration and technique guide</p>
+        <div class="week" id="weekPlan" role="group" aria-label="Choose a training day"></div>
+        <div id="planSession"></div>
+        <p class="note">Rest 2–3 minutes for compound lifts and 60–120 seconds for isolation exercises. If recovery suffers, reduce one set per exercise.</p>
+      </section>
+
+      <!-- PROGRESS -->
+      <section class="page" id="page-progress" data-page="progress" aria-labelledby="progress-title">
+        <h2 class="panel-title" id="progress-title">Progress tracker</h2>
+        <p class="subhead">Your training and body-weight history, saved on this device.</p>
+        <div class="stats" id="progressStats"></div>
+
+        <div class="section-head"><h3>Log body weight</h3><span>kilograms</span></div>
+        <form class="card form" id="weightForm" novalidate>
+          <label class="form__label" for="weightInput">Current body weight</label>
+          <input class="input" id="weightInput" name="weight" type="text" inputmode="decimal"
+                 autocomplete="off" placeholder="e.g. 65.5" aria-describedby="weightHelp">
+          <p class="form__help" id="weightHelp">Enter a value between 20 and 300 kg.</p>
+          <button class="btn btn--block" type="submit">Save weight entry</button>
+        </form>
+
+        <div class="section-head"><h3>Weight trend</h3><span>last 30 entries</span></div>
+        <div class="card" id="weightTrend"></div>
+
+        <div class="section-head"><h3>Weight history</h3><span>Most recent first</span></div>
+        <div class="card" id="weightHistory"></div>
+
+        <div class="section-head"><h3>This week</h3><span id="weekRange"></span></div>
+        <div class="card" id="weeklyBars"></div>
+
+        <div class="section-head"><h3>Recent sessions</h3></div>
+        <div class="card" id="recentSessions"></div>
+
+        <div class="actions">
+          <button class="btn btn--ghost" data-action="export">Export backup (JSON)</button>
+          <button class="btn btn--ghost" data-action="import">Import backup</button>
+        </div>
+      </section>
+
+      <!-- TIMER -->
+      <section class="page" id="page-timer" data-page="timer" aria-labelledby="timer-title">
+        <h2 class="panel-title" id="timer-title">Rest timer</h2>
+        <p class="subhead">Recover between sets and stay consistent</p>
+        <div class="card timer">
+          <div class="timer__ring" id="timerRing">
+            <svg viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="timer__track" cx="110" cy="110" r="100"/>
+              <circle class="timer__progress" id="timerProgress" cx="110" cy="110" r="100"/>
+            </svg>
+            <div class="timer__center">
+              <div class="timer__time" id="timerClock" role="timer" aria-live="off">01:30</div>
+              <div class="timer__state" id="timerState">READY</div>
+            </div>
+          </div>
+          <div class="actions actions--center">
+            <button class="btn" id="timerToggle" data-action="timer-toggle">Start timer</button>
+            <button class="btn btn--ghost" data-action="timer-reset">Reset</button>
+          </div>
+          <div class="presets" id="timerPresets" role="group" aria-label="Rest duration"></div>
+          <p class="timer__hint" id="timerHint"></p>
+        </div>
+        <p class="note">Choose enough rest to perform your next set with good technique. Heavy compound lifts usually need longer recovery.</p>
+      </section>
+
+      <!-- GUIDE -->
+      <section class="page" id="page-guide" data-page="guide" aria-labelledby="guide-title">
+        <h2 class="panel-title" id="guide-title">Training &amp; nutrition guide</h2>
+        <p class="subhead">Simple principles for safe, steady progress</p>
+        <div class="card card--flush" id="guideList"></div>
+
+        <div class="section-head"><h3>Your data</h3></div>
+        <div class="card" id="aboutCard"></div>
+
+        <div class="section-head" id="installHead"><h3>Install on iPhone</h3></div>
+        <div class="card" id="installCard">
+          <ol class="steps">
+            <li>Open this page in <strong>Safari</strong> over HTTPS and wait for it to load fully.</li>
+            <li>Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</li>
+            <li>Launch Hargeisa Gym from the Home Screen. It now works offline.</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main">
+      <a class="bottom-nav__item is-active" href="#home" data-nav="home" aria-current="page"><span class="bottom-nav__icon" aria-hidden="true">⌂</span>HOME</a>
+      <a class="bottom-nav__item" href="#plan" data-nav="plan"><span class="bottom-nav__icon" aria-hidden="true">▦</span>WORKOUT</a>
+      <a class="bottom-nav__item" href="#progress" data-nav="progress"><span class="bottom-nav__icon" aria-hidden="true">↗</span>PROGRESS</a>
+      <a class="bottom-nav__item" href="#timer" data-nav="timer"><span class="bottom-nav__icon" aria-hidden="true">◷</span>TIMER</a>
+      <a class="bottom-nav__item" href="#guide" data-nav="guide"><span class="bottom-nav__icon" aria-hidden="true">☰</span>GUIDE</a>
+    </nav>
+  </div>
+
+  <!-- Exercise detail sheet -->
+  <div class="modal" id="exerciseModal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="sheet__head">
+        <span class="eyebrow">EXERCISE GUIDE</span>
+        <button class="icon-btn" type="button" data-action="close-modal" aria-label="Close">×</button>
+      </div>
+      <img class="sheet__image" id="modalImage" alt="" width="680" height="510">
+      <h3 class="sheet__title" id="modalTitle"></h3>
+      <div class="tags" id="modalTags"></div>
+      <p class="sheet__text" id="modalHow"></p>
+      <div class="callout"><strong>Technique cue</strong><span id="modalCue"></span></div>
+      <div class="actions">
+        <button class="btn btn--ghost" type="button" data-action="close-modal">Close</button>
+        <button class="btn" type="button" id="modalRest" data-action="start-rest">Start rest timer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p class="noscript">Hargeisa Gym needs JavaScript to run.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
